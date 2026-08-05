@@ -1,0 +1,109 @@
+return {
+  {
+    "neovim/nvim-lspconfig",
+    dependencies = {
+      "hrsh7th/nvim-cmp",
+      "hrsh7th/cmp-nvim-lsp",
+      "L3MON4D3/LuaSnip",
+      "saadparwaiz1/cmp_luasnip",
+    },
+    event = { "BufReadPre", "BufNewFile" },
+    config = function()
+      local caps = require("cmp_nvim_lsp").default_capabilities()
+      -- ---- servers ----------------------------------------------------
+      vim.lsp.config("*", { capabilities = caps })
+      vim.lsp.config("clangd", {
+        cmd = {
+          "clangd",
+          "--background-index",
+          "--clang-tidy",
+          "--header-insertion=never",
+          "--query-driver=/home/emanon/.espressif/tools/**/bin/*-elf-*",
+          -- one flag, comma-separated
+          -- "--query-driver=/path/one/*-elf-gcc,/path/two/*-none-eabi-gcc,/path/three/*"
+        },
+        settings = {
+          clangd = {
+            InlayHints = {
+              Enabled = true,
+              ParameterNames = true,
+              DeducedTypes = true,
+              Designators = true,
+            },
+          },
+        },
+      })
+      vim.lsp.config("gopls", {
+        settings = {
+          gopls = {
+            gofumpt = true,
+            staticcheck = true,
+            usePlaceholders = true,
+          },
+        },
+      })
+      vim.lsp.enable({ "clangd", "gopls", "pyright", "neocmake" })
+      -- ---- diagnostics ------------------------------------------------
+      vim.diagnostic.config({
+        virtual_lines = { current_line = true },
+        float = { border = "rounded", source = true },
+        severity_sort = true,
+        signs = true,
+        underline = true,
+      })
+      -- ---- completion -------------------------------------------------
+      local cmp = require("cmp")
+      cmp.setup({
+        snippet = {
+          expand = function(args) require("luasnip").lsp_expand(args.body) end,
+        },
+        mapping = cmp.mapping.preset.insert({
+          ["<C-Space>"] = cmp.mapping.complete(),
+          ["<CR>"]      = cmp.mapping.confirm({ select = true }),
+          ["<Tab>"]     = cmp.mapping.select_next_item(),
+          ["<S-Tab>"]   = cmp.mapping.select_prev_item(),
+        }),
+        sources = { { name = "nvim_lsp" }, { name = "luasnip" } },
+      })
+      -- ---- keymaps ----------------------------------------------------
+      vim.api.nvim_create_autocmd("LspAttach", {
+        callback = function(ev)
+          local o = { buffer = ev.buf }
+          vim.keymap.set("n", "gd",         vim.lsp.buf.definition,  o)
+          vim.keymap.set("n", "gD",         vim.lsp.buf.declaration, o)
+          vim.keymap.set("n", "gr",         vim.lsp.buf.references,  o)
+          vim.keymap.set("n", "K", function()
+            vim.lsp.buf.hover({ border = "rounded", max_height = 20, max_width = 100 })
+          end, o)
+          vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename,      o)
+          vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, o)
+          vim.keymap.set("n", "<leader>f",  function() vim.lsp.buf.format() end, o)
+          -- inlay hints
+          if vim.lsp.inlay_hint then
+            vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
+            vim.keymap.set("n", "<leader>ih", function()
+              local b = { bufnr = ev.buf }
+              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(b), b)
+            end, o)
+          end
+          -- diagnostics
+          vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, o)
+          vim.keymap.set("n", "<leader>q", vim.diagnostic.setqflist,  o)
+          vim.keymap.set("n", "[d", function()
+            vim.diagnostic.jump({ count = -1, float = true })
+          end, o)
+          vim.keymap.set("n", "]d", function()
+            vim.diagnostic.jump({ count =  1, float = true })
+          end, o)
+          vim.keymap.set("n", "<leader>y", function()
+            local d = vim.diagnostic.get(0, { lnum = vim.fn.line(".") - 1 })
+            if #d == 0 then return end
+            local msgs = {}
+            for _, v in ipairs(d) do table.insert(msgs, v.message) end
+            vim.fn.setreg("+", table.concat(msgs, "\n"))
+          end, o)
+        end,
+      })
+    end,
+  },
+}
