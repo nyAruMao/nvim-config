@@ -42,7 +42,16 @@ return {
           },
         },
       })
-      vim.lsp.enable({ "clangd", "gopls", "pyright", "neocmake" })
+      vim.lsp.config("rust_analyzer", {
+        settings = {
+          ["rust-analyzer"] = {
+            cargo = { buildScripts = { enable = true } },
+            procMacro = { enable = true },
+            check = { command = "clippy" },
+          },
+        },
+      })
+      vim.lsp.enable({ "clangd", "gopls", "pyright", "neocmake", "racket_langserver", "rust_analyzer" })
       -- ---- diagnostics ------------------------------------------------
       vim.diagnostic.config({
         virtual_lines = { current_line = true },
