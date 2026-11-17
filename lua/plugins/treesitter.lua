@@ -5,7 +5,7 @@ return {
   lazy = false,
   config = function()
     local langs = {
-      "c", "cpp", "go", "python", "rust", "toml", "make", "cmake", "asm",
+      "c", "cpp", "go", "python", "rust", "toml", "make", "cmake", "meson", "asm",
       "lua", "vim", "vimdoc", "bash", "json", "yaml", "markdown",
     }
 
