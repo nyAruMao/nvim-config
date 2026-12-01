@@ -80,7 +80,11 @@ return {
           local o = { buffer = ev.buf }
           vim.keymap.set("n", "gd",         vim.lsp.buf.definition,  o)
           vim.keymap.set("n", "gD",         vim.lsp.buf.declaration, o)
-          vim.keymap.set("n", "gr",         vim.lsp.buf.references,  o)
+          vim.keymap.set("n", "gr", vim.lsp.buf.references, {
+            buffer = ev.buf,
+            nowait = true,
+            desc = "Find references",
+          })
           vim.keymap.set("n", "K", function()
             vim.lsp.buf.hover({ border = "rounded", max_height = 20, max_width = 100 })
           end, o)

@@ -36,43 +36,7 @@ vim.opt.background = "dark"
 
 require("lazy").setup("plugins")
 
--- Preview quickfix entries as the cursor moves; Enter selects and closes.
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "qf",
-  callback = function(ev)
-    local qf_win = vim.api.nvim_get_current_win()
-
-    local function jump_to_current(keep_list_open)
-      if not vim.api.nvim_win_is_valid(qf_win) then return end
-
-      local entry = vim.api.nvim_win_get_cursor(qf_win)[1]
-      local modifier = keep_list_open and "keepjumps " or ""
-      vim.cmd(("silent %s%dcc"):format(modifier, entry))
-
-      if keep_list_open and vim.api.nvim_win_is_valid(qf_win) then
-        vim.api.nvim_set_current_win(qf_win)
-      else
-        vim.cmd("cclose")
-      end
-    end
-
-    vim.api.nvim_create_autocmd("CursorMoved", {
-      buffer = ev.buf,
-      callback = function() jump_to_current(true) end,
-    })
-
-    vim.keymap.set("n", "<CR>", function() jump_to_current(false) end, {
-      buffer = ev.buf,
-      silent = true,
-      desc = "Open quickfix result and close quickfix",
-    })
-    vim.keymap.set("n", "q", "<cmd>cclose<cr>", {
-      buffer = ev.buf,
-      silent = true,
-      desc = "Close quickfix",
-    })
-  end,
-})
+require("quickfix")
 
 -- system clipboard: opt-in, so d/c/x don't clobber it
 vim.keymap.set({ "n", "v" }, "<leader>y", '"+y',  { desc = "Yank to clipboard" })
