@@ -2,6 +2,21 @@ local api = vim.api
 local group = api.nvim_create_augroup("QuickfixPreview", { clear = true })
 local highlight = api.nvim_create_namespace("QuickfixPreview")
 
+vim.keymap.set("n", "<C-o>", function()
+  local count = vim.v.count1
+  local saved = vim.w.quickfix_return
+  vim.w.quickfix_return = nil
+  if saved and saved.buf == api.nvim_get_current_buf()
+    and saved.tick == api.nvim_buf_get_changedtick(saved.buf)
+    and vim.deep_equal(saved.jumps, vim.fn.getjumplist()) then
+    api.nvim_win_set_cursor(0, saved.cursor)
+    count = count - 1
+  end
+  if count > 0 then
+    vim.cmd.normal({ bang = true, args = { count .. vim.keycode("<C-o>") } })
+  end
+end, { desc = "Go to previous jump" })
+
 api.nvim_create_autocmd("FileType", {
   group = group,
   pattern = "qf",
@@ -124,8 +139,23 @@ api.nvim_create_autocmd("FileType", {
 
     vim.keymap.set("n", "<CR>", function()
       local loclist = is_loclist(api.nvim_get_current_win())
+      local origins = {}
+      for _, win in ipairs(api.nvim_tabpage_list_wins(0)) do
+        origins[win] = { buf = api.nvim_win_get_buf(win), cursor = api.nvim_win_get_cursor(win) }
+      end
       vim.cmd(("%d%s"):format(vim.fn.line("."), loclist and "ll" or "cc"))
       vim.cmd(loclist and "lclose" or "cclose")
+
+      -- The native jumplist skips jumps within the same line.
+      local origin = origins[api.nvim_get_current_win()]
+      local cursor = api.nvim_win_get_cursor(0)
+      vim.w.quickfix_return = nil
+      if origin and origin.buf == api.nvim_get_current_buf()
+        and origin.cursor[1] == cursor[1] and origin.cursor[2] ~= cursor[2] then
+        origin.tick = api.nvim_buf_get_changedtick(origin.buf)
+        origin.jumps = vim.fn.getjumplist()
+        vim.w.quickfix_return = origin
+      end
     end, { buffer = ev.buf, silent = true, desc = "Open result and close list" })
     vim.keymap.set("n", "q", function()
       vim.cmd(is_loclist(api.nvim_get_current_win()) and "lclose" or "cclose")

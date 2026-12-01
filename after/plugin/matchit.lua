@@ -17,6 +17,21 @@ for _, mode in ipairs({ "n", "x", "o" }) do
           vim.fn.mapset(map)
         end
       end
+
+      if mode == "n" and (key == "[%" or key == "]%") then
+        local keys = vim.keycode(mapping.rhs)
+        vim.keymap.set("n", key, function()
+          local origin = vim.fn.winsaveview()
+          vim.cmd.normal({ args = { vim.v.count1 .. keys } })
+          if vim.fn.line(".") == origin.lnum then return end
+
+          -- Matchit records a line mark. Record the original column as well.
+          local destination = vim.fn.winsaveview()
+          vim.fn.winrestview(origin)
+          vim.cmd("normal! m'")
+          vim.fn.winrestview(destination)
+        end, { desc = desc, silent = mapping.silent == 1 })
+      end
     end
   end
 end
