@@ -77,9 +77,12 @@ return {
       -- ---- keymaps ----------------------------------------------------
       vim.api.nvim_create_autocmd("LspAttach", {
         callback = function(ev)
-          local o = { buffer = ev.buf }
-          vim.keymap.set("n", "gd",         vim.lsp.buf.definition,  o)
-          vim.keymap.set("n", "gD",         vim.lsp.buf.declaration, o)
+          local function opts(desc)
+            return { buffer = ev.buf, desc = desc }
+          end
+
+          vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts("Go to definition"))
+          vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts("Go to declaration"))
           vim.keymap.set("n", "gr", vim.lsp.buf.references, {
             buffer = ev.buf,
             nowait = true,
@@ -87,34 +90,34 @@ return {
           })
           vim.keymap.set("n", "K", function()
             vim.lsp.buf.hover({ border = "rounded", max_height = 20, max_width = 100 })
-          end, o)
-          vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename,      o)
-          vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, o)
-          vim.keymap.set("n", "<leader>f",  function() vim.lsp.buf.format() end, o)
+          end, opts("Show hover documentation"))
+          vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts("Rename symbol"))
+          vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts("Code actions"))
+          vim.keymap.set("n", "<leader>f", function() vim.lsp.buf.format() end, opts("Format buffer"))
           -- inlay hints
           if vim.lsp.inlay_hint then
             vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
             vim.keymap.set("n", "<leader>ih", function()
               local b = { bufnr = ev.buf }
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(b), b)
-            end, o)
+            end, opts("Toggle inlay hints"))
           end
           -- diagnostics
-          vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, o)
-          vim.keymap.set("n", "<leader>q", vim.diagnostic.setqflist,  o)
+          vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, opts("Show diagnostics"))
+          vim.keymap.set("n", "<leader>q", vim.diagnostic.setqflist, opts("Send diagnostics to quickfix"))
           vim.keymap.set("n", "[d", function()
             vim.diagnostic.jump({ count = -1, float = true })
-          end, o)
+          end, opts("Previous diagnostic"))
           vim.keymap.set("n", "]d", function()
             vim.diagnostic.jump({ count =  1, float = true })
-          end, o)
+          end, opts("Next diagnostic"))
           vim.keymap.set("n", "<leader>y", function()
             local d = vim.diagnostic.get(0, { lnum = vim.fn.line(".") - 1 })
             if #d == 0 then return end
             local msgs = {}
             for _, v in ipairs(d) do table.insert(msgs, v.message) end
             vim.fn.setreg("+", table.concat(msgs, "\n"))
-          end, o)
+          end, opts("Copy line diagnostics to clipboard"))
         end,
       })
     end,
