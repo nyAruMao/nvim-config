@@ -38,6 +38,10 @@ require("lazy").setup("plugins")
 
 require("quickfix")
 
+vim.keymap.set("n", "<leader>?", function()
+  vim.cmd("nmap <Space>")
+end, { desc = "Show leader shortcuts" })
+
 -- system clipboard: opt-in, so d/c/x don't clobber it
 vim.keymap.set({ "n", "v" }, "<leader>y", '"+y',  { desc = "Yank to clipboard" })
 vim.keymap.set("n",          "<leader>Y", '"+y$', { desc = "Yank to EOL to clipboard" })
