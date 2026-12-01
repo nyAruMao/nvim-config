@@ -8,6 +8,25 @@ return {
       "saadparwaiz1/cmp_luasnip",
     },
     event = { "BufReadPre", "BufNewFile" },
+    init = function()
+      local descriptions = {
+        gra = "Code actions",
+        gri = "Go to implementation",
+        grn = "Rename symbol",
+        grr = "Find references",
+        grt = "Go to type definition",
+        grx = "Run CodeLens action",
+      }
+      for _, mode in ipairs({ "n", "x" }) do
+        for key, desc in pairs(descriptions) do
+          local mapping = vim.fn.maparg(key, mode, false, true)
+          if mapping.lhs then
+            mapping.desc = desc
+            vim.fn.mapset(mapping)
+          end
+        end
+      end
+    end,
     config = function()
       local caps = require("cmp_nvim_lsp").default_capabilities()
       -- ---- servers ----------------------------------------------------
@@ -83,11 +102,6 @@ return {
 
           vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts("Go to definition"))
           vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts("Go to declaration"))
-          vim.keymap.set("n", "gr", vim.lsp.buf.references, {
-            buffer = ev.buf,
-            nowait = true,
-            desc = "Find references",
-          })
           vim.keymap.set("n", "K", function()
             vim.lsp.buf.hover({ border = "rounded", max_height = 20, max_width = 100 })
           end, opts("Show hover documentation"))

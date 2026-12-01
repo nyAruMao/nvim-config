@@ -15,6 +15,7 @@ return {
     },
     { "<Leader>,",        "<Cmd>Buffers<CR>", desc = "Find buffers" },
     { "<Leader>/",        "<Cmd>Rg<CR>",      desc = "Search project" },
+    { "<Leader>w",        "<Leader>sw",      desc = "Search word under cursor", remap = true },
     {
       "<Leader>sw",
       function()
